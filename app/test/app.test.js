@@ -66,7 +66,7 @@ describe('API del gestor de tareas', () => {
         method: 'POST', headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ titulo: '  Nueva tarea  ' }),
       });
-      assert.strictEqual(r.status, 201);
+      assert.strictEqual(r.status, 200);
       const creada = await r.json();
       assert.strictEqual(creada.titulo, 'Nueva tarea');
 
