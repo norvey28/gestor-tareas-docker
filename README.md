@@ -1,8 +1,24 @@
 # Gestor de tareas con Docker
 
+[![CI](https://github.com/TU_USUARIO/gestor-tareas-docker/actions/workflows/ci.yml/badge.svg)](https://github.com/TU_USUARIO/gestor-tareas-docker/actions/workflows/ci.yml)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/TU_USUARIO/gestor-tareas-docker/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/TU_USUARIO/gestor-tareas-docker/tree/main)
+
 Proyecto del módulo **Énfasis Profesional I (Integración Continua)** — Politécnico Grancolombiano.
 - **Entrega 1 (semana 3):** dos contenedores Docker comunicados entre sí.
 - **Entrega 2 (semana 5):** integración continua con Jenkins (pipeline en `Jenkinsfile`).
+- **Entrega 3 (semanas 7 y 8):** plataforma integrada con GitHub Actions y CircleCI.
+
+> El enunciado pedía Travis CI y Codeship. Codeship fue retirado por CloudBees el 31 de enero de 2026
+> y Travis CI ya no ofrece un plan gratuito permanente; por indicación del docente se reemplazaron
+> por GitHub Actions y CircleCI.
+
+## Herramientas de integración continua
+
+| Herramienta | Archivo | Cuándo se ejecuta | Qué hace |
+|-------------|---------|-------------------|----------|
+| GitHub Actions | `.github/workflows/ci.yml` | Cada push y pull request a `main` | Pruebas en Node 22 y 24; prueba de integración con Docker Compose |
+| CircleCI | `.circleci/config.yml` | Cada push | Pruebas con reporte; construye la imagen, la prueba con MySQL y la guarda como artefacto |
+| Jenkins | `Jenkinsfile` | Cada 5 minutos si hay commits nuevos | Pruebas, imagen versionada y despliegue en el equipo local |
 
 | Contenedor   | Imagen                         | Función                                   | Puerto |
 |--------------|--------------------------------|-------------------------------------------|--------|
@@ -138,6 +154,9 @@ docker compose -f jenkins/docker-compose.yml down
 │   ├── public/index.html   # interfaz web
 │   ├── src/                # servidor Express y conexión a MySQL
 │   └── test/               # pruebas de la API
+├── .github/workflows/ci.yml  # GitHub Actions
+├── .circleci/config.yml      # CircleCI
+├── CHANGELOG.md              # historial de cambios
 ├── jenkins/
 │   ├── Dockerfile          # Jenkins LTS (Java 21) + cliente Docker
 │   └── docker-compose.yml  # contenedor de Jenkins

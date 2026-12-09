@@ -1,0 +1,95 @@
+# Integracion continua en GitHub Actions (reemplaza a Travis CI).
+# Se ejecuta en cada push y en cada pull request hacia main.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    name: Pruebas unitarias (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [22, 24]
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v6
+
+      - name: Instalar Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+          cache-dependency-path: app/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci
+
+      - name: Ejecutar pruebas
+        run: node --test --test-reporter=spec --test-reporter-destination=stdout --test-reporter=junit --test-reporter-destination=junit.xml
+
+      - name: Guardar reporte de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: reporte-pruebas-node-${{ matrix.node }}
+          path: app/junit.xml
+
+  integracion:
+    name: Prueba de integracion con Docker Compose
+    runs-on: ubuntu-latest
+    needs: pruebas
+    steps:
+      - name: Descargar el codigo
+        uses: actions/checkout@v6
+
+      - name: Construir y levantar tareas-app y tareas-db
+        run: docker compose up -d --build --wait --wait-timeout 180
+
+      - name: Verificar la comunicacion entre contenedores
+        run: |
+          curl -fsS http://localhost:3000/api/health | tee health.json
+          grep -q '"baseDeDatos":"conectada"' health.json
+
+      - name: Crear y consultar una tarea a traves de la API
+        run: |
+          curl -fsS -X POST http://localhost:3000/api/tareas \
+            -H 'Content-Type: application/json' \
+            -d '{"titulo":"Tarea creada por GitHub Actions"}'
+          echo
+          curl -fsS http://localhost:3000/api/tareas | grep -q 'Tarea creada por GitHub Actions'
+          docker exec tareas-db mysql -uroot -p123456 -e "SELECT id, titulo FROM tareasdb.tareas;"
+
+      - name: Resumen
+        run: |
+          {
+            echo "## Prueba de integracion"
+            echo ""
+            echo '```'
+            docker compose ps
+            echo '```'
+            echo ""
+            echo "Respuesta de /api/health:"
+            echo '```json'
+            cat health.json
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Registros si algo falla
+        if: failure()
+        run: docker compose logs
+
+      - name: Apagar contenedores
+        if: always()
+        run: docker compose down -v

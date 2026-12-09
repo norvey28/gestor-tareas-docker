@@ -1,0 +1,83 @@
+# Integracion continua en CircleCI (reemplaza a Codeship).
+version: 2.1
+
+jobs:
+  pruebas:
+    docker:
+      - image: cimg/node:lts
+    steps:
+      - checkout
+      - restore_cache:
+          keys:
+            - npm-v1-{{ checksum "app/package-lock.json" }}
+      - run:
+          name: Instalar dependencias
+          command: cd app && npm ci
+      - save_cache:
+          key: npm-v1-{{ checksum "app/package-lock.json" }}
+          paths:
+            - ~/.npm
+      - run:
+          name: Ejecutar pruebas
+          command: |
+            cd app
+            mkdir -p reportes
+            node --test --test-reporter=spec --test-reporter-destination=stdout \
+                        --test-reporter=junit --test-reporter-destination=reportes/junit.xml
+      - store_test_results:
+          path: app/reportes
+      - store_artifacts:
+          path: app/reportes
+          destination: reportes
+
+  imagen-docker:
+    machine:
+      image: ubuntu-2404:current
+    steps:
+      - checkout
+      - run:
+          name: Construir la imagen de pruebas y ejecutar las pruebas dentro del contenedor
+          command: |
+            docker build --target test -t tareas-app:test ./app
+            docker run --rm tareas-app:test
+      - run:
+          name: Construir la imagen de produccion
+          command: |
+            docker build --target produccion \
+              -t tareas-app:${CIRCLE_SHA1:0:7} -t tareas-app:latest ./app
+            docker images tareas-app
+      - run:
+          name: Probar que la imagen arranca y responde junto a MySQL
+          command: |
+            docker network create tareas-net
+            docker run -d --name tareas-db --network tareas-net \
+              -e MYSQL_ROOT_PASSWORD=123456 -e MYSQL_DATABASE=tareasdb mysql:8.4
+            docker run -d --name tareas-app --network tareas-net -p 3000:3000 \
+              -e DB_HOST=tareas-db -e DB_PASSWORD=123456 -e DB_NAME=tareasdb tareas-app:latest
+            for i in $(seq 1 36); do
+              if curl -fsS http://localhost:3000/api/health | grep -q '"baseDeDatos":"conectada"'; then
+                curl -fsS http://localhost:3000/api/health; echo
+                echo "La imagen funciona y se comunica con MySQL"
+                exit 0
+              fi
+              echo "Esperando a MySQL ($i/36)..."; sleep 5
+            done
+            docker logs tareas-app
+            exit 1
+      - run:
+          name: Guardar la imagen como artefacto
+          command: |
+            mkdir -p /tmp/artefactos
+            docker save tareas-app:latest | gzip > /tmp/artefactos/tareas-app.tar.gz
+            ls -lh /tmp/artefactos
+      - store_artifacts:
+          path: /tmp/artefactos
+          destination: imagen
+
+workflows:
+  integracion-continua:
+    jobs:
+      - pruebas
+      - imagen-docker:
+          requires:
+            - pruebas

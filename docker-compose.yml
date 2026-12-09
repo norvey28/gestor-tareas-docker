@@ -29,6 +29,11 @@ services:
       DB_NAME: tareasdb
     ports:
       - "3000:3000"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://localhost:3000/api/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
     depends_on:
       tareas-db:
         condition: service_healthy
