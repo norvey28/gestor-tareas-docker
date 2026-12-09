@@ -1,7 +1,7 @@
 # Gestor de tareas con Docker
 
 [![CI](https://github.com/norvey28/gestor-tareas-docker/actions/workflows/ci.yml/badge.svg)](https://github.com/norvey28/gestor-tareas-docker/actions/workflows/ci.yml)
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/norvey28/gestor-tareas-docker/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/norvey28/gestor-tareas-docker/tree/main)
+[![CircleCI](https://dl.circleci.com/status-badge/img/circleci/DrewsGk833wwQRncAfWw63/NtEbikhfiVogEiVgiVGWJW/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/circleci/DrewsGk833wwQRncAfWw63/NtEbikhfiVogEiVgiVGWJW/tree/main)
 
 Proyecto del módulo **Énfasis Profesional I (Integración Continua)** — Politécnico Grancolombiano.
 - **Entrega 1 (semana 3):** dos contenedores Docker comunicados entre sí.
