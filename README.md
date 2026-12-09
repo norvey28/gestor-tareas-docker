@@ -1,7 +1,7 @@
 # Gestor de tareas con Docker
 
-[![CI](https://github.com/TU_USUARIO/gestor-tareas-docker/actions/workflows/ci.yml/badge.svg)](https://github.com/TU_USUARIO/gestor-tareas-docker/actions/workflows/ci.yml)
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/TU_USUARIO/gestor-tareas-docker/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/TU_USUARIO/gestor-tareas-docker/tree/main)
+[![CI](https://github.com/norvey28/gestor-tareas-docker/actions/workflows/ci.yml/badge.svg)](https://github.com/norvey28/gestor-tareas-docker/actions/workflows/ci.yml)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/norvey28/gestor-tareas-docker/tree/main.svg?style=shield)](https://dl.circleci.com/status-badge/redirect/gh/norvey28/gestor-tareas-docker/tree/main)
 
 Proyecto del módulo **Énfasis Profesional I (Integración Continua)** — Politécnico Grancolombiano.
 - **Entrega 1 (semana 3):** dos contenedores Docker comunicados entre sí.
@@ -42,7 +42,7 @@ Navegador ──► localhost:3000 ──► [ tareas-app ] ──► tareas-db:
 ## Opción A: paso a paso con comandos Docker
 
 ```bash
-git clone https://github.com/TU_USUARIO/gestor-tareas-docker.git
+git clone https://github.com/norvey28/gestor-tareas-docker.git
 cd gestor-tareas-docker
 
 # 1. Red compartida
